@@ -318,7 +318,7 @@ function openCart(){
  <div id="fm" style="display:${p2?"block":"none"}"><button class="b g" style="margin-top:10px" onclick="p2=false;openCart()">← Back to items</button>
  <label>Order type</label><div class="pay"><label><input type="radio" name="ot" value="Dine-in" checked><span>🍽 Dine-in</span></label><label><input type="radio" name="ot" value="Delivery"><span>🛵 Delivery</span></label></div>
  <div id="dn"><label>Table / Cabin number <span style="color:#ff6b6b;font-weight:700">* required</span></label><div style="display:flex;gap:8px"><select class="f" id="tt" style="flex:1"><option>Table</option><option>Cabin</option></select><input class="f" id="tb" style="flex:1;border-color:#ff6b6b" inputmode="numeric" maxlength="3" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Number only, e.g. 5"></div></div>
- <div id="dl" style="display:none"><label>Delivery address / landmark (or share live location below) <span style="color:#ff6b6b;font-weight:700">* required</span></label><textarea class="f" id="ad" rows="2" placeholder="Area, street, nearby landmark"></textarea><div class="note"><button class="go" style="margin:0 0 8px;background:#2f80ed;color:#fff" onclick="startLoc()">📍 Share my live location</button><div id="ls">Tap the button to share your exact location. You stay on this page.</div><button class="go" style="margin:10px 0 8px;background:#fff;color:#1a73e8;border:1px solid #dadce0" onclick="openGM()">🗺 Open Google Maps app</button><div class="note" style="margin:0 0 8px">In Google Maps: long-press your place → <b>Share</b> → <b>WhatsApp</b> → choose <b>${pretty()}</b> → <b>Send</b>. Then come back here and tap below.</div><button class="go" style="margin:0 0 8px;background:#394044;color:var(--tx)" onclick="doneGM()">✅ I shared my place from Google Maps</button><button class="go" style="margin:10px 0 0;background:#25d366;color:#06210f" onclick="sendLoc()">📤 Send this location on WhatsApp</button></div><div class="note">Delivery charge (if any) will be confirmed with you on WhatsApp.</div></div>
+ <div id="dl" style="display:none"><label>Delivery address / landmark (or share live location below) <span style="color:#ff6b6b;font-weight:700">* required</span></label><textarea class="f" id="ad" rows="2" placeholder="Area, street, nearby landmark"></textarea><div class="note"><button class="go" style="margin:0 0 8px;background:#2f80ed;color:#fff" onclick="startLoc()">📍 Share my live location</button><div id="ls">Tap the button to share your exact location. You stay on this page.</div><button class="go" style="margin:10px 0 8px;background:#fff;color:#1a73e8;border:1px solid #dadce0" onclick="openGM()">🗺 Open Google Maps app</button><button class="go" style="margin:0 0 8px;background:#394044;color:var(--tx)" onclick="shareLoc()">🔗 Share my location link (WhatsApp / any app)</button><label style="margin-top:6px">Or paste a Google Maps / live-location link</label><div style="display:flex;gap:6px;margin-bottom:8px"><input class="f" id="gl" placeholder="https://maps.app.goo.gl/…" onchange="pasteGM()" style="flex:1"><button class="go" style="margin:0;width:auto;padding:0 14px" onclick="pasteGM()">Add</button></div><div class="note" style="margin:0 0 8px">In Google Maps: long-press your place → <b>Share</b> → <b>WhatsApp</b> → choose <b>${pretty()}</b> → <b>Send</b>. Then come back here and tap below.</div><button class="go" style="margin:0 0 8px;background:#394044;color:var(--tx)" onclick="doneGM()">✅ I shared my place from Google Maps</button><button class="go" style="margin:10px 0 0;background:#25d366;color:#06210f" onclick="sendLoc()">📤 Send this location on WhatsApp</button></div><div class="note">Delivery charge (if any) will be confirmed with you on WhatsApp.</div></div>
  <label>Your name <span style="color:#ff6b6b;font-weight:700">* required</span></label><input class="f" id="nm" placeholder="Name">
  <label>Mobile number <span id="phn" style="color:var(--mut);font-weight:700">(optional)</span> (also collects stamps)</label><input class="f" id="ph" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX (10 digits)" oninput="this.value=this.value.replace(/\D/g,'');sv()">
  <div id="sc" class="note" style="display:none"></div>
@@ -331,8 +331,8 @@ function openCart(){
  document.querySelectorAll('[name=pm]').forEach(r=>r.onchange=payUI);document.querySelectorAll('[name=ot]').forEach(r=>r.onchange=otUI);
  $("sh").style.display="flex";locUI();}
 function otUI(){const v=document.querySelector('[name=ot]:checked').value;if(v==="Delivery"&&!loc&&wid==null)startLoc();$("dn").style.display=v==="Dine-in"?"block":"none";$("dl").style.display=v==="Delivery"?"block":"none";const pn=$("phn"),pf=$("ph");if(pn){pn.textContent=v==="Delivery"?"* required":"(optional)";pn.style.color=v==="Delivery"?"#ff6b6b":"var(--mut)"}if(pf)pf.style.borderColor=v==="Delivery"?"#ff6b6b":"";}
-function payUI(){const v=document.querySelector('[name=pm]:checked').value;if(v!=="Cash"){toast("Number "+ESEWA+" copied. Opening "+v+"…");setTimeout(()=>openPayApp(v),700)}$("en").style.display=v==="Cash"?"none":"block";
- $("qr").innerHTML=v==="Cash"?"":`<img src="${QRX(v)}" alt="${v} QR" style="width:100%;max-width:260px;display:block;margin:12px auto 6px;border-radius:10px;background:#fff"><div style="text-align:center;color:var(--tx)"><b>${CFG.payName}</b><br>${v} number: ${ESEWA}<br><span style="color:var(--mut)">Scan this QR in your ${v} app, or press and hold the image to save it.</span></div><button class="go" type="button" style="background:#5c2d91;color:#fff" onclick="openPayApp('${v}')">Open ${v} app</button>`;}
+function payUI(){const v=document.querySelector('[name=pm]:checked').value;if(v!=="Cash"){toast("Number "+ESEWA+" copied • Pay "+rs(total())+" • Opening "+v+"…");setTimeout(()=>openPayApp(v),700)}$("en").style.display=v==="Cash"?"none":"block";
+ $("qr").innerHTML=v==="Cash"?"":`<img src="${QRX(v)}" alt="${v} QR" style="width:100%;max-width:260px;display:block;margin:12px auto 6px;border-radius:10px;background:#fff"><div style="text-align:center;color:var(--tx)"><b>${CFG.payName}</b><br>${v} number: ${ESEWA}<br><b style="font-size:20px;color:var(--ac)">Amount: ${rs(total())}</b><br><span style="color:var(--mut)">Scan this QR in your ${v} app, or press and hold the image to save it.</span></div><button class="go" type="button" style="background:#5c2d91;color:#fff" onclick="openPayApp('${v}')">Open ${v} app</button><button class="go" type="button" style="background:#394044;color:var(--tx)" onclick="copyTxt('${ESEWA}','Number copied')">📋 Copy number</button><button class="go" type="button" style="background:#394044;color:var(--tx)" onclick="copyTxt('${total()}','Amount copied')">📋 Copy amount ${rs(total())}</button>`;}
 function sv(){const ph=$("ph").value.replace(/\D/g,"");const b=$("sc");if(ph.length<10){b.style.display="none";return}
  const c=sget()[ph]||0;b.style.display="block";b.innerHTML=`⭐ Stamp card: <b>${c%NEED}/${NEED}</b>${c&&c%NEED===0?" – reward ready!":""}<br>This order earns <b>+1 stamp</b>. At ${NEED} stamps: ${REWARD}.`+stampsView(ph);}
 function closeSh(){$("sh").style.display="none"}
@@ -341,7 +341,7 @@ function send(){
  if(ot==="Delivery"&&ph.length!==10){alert("Mobile number is required for Delivery. Please enter your 10-digit mobile number.");const f=$("ph");if(f){f.focus();f.scrollIntoView({block:"center"})}return}
  if(!nm||(ot==="Dine-in"&&!tb)||(ot==="Delivery"&&!ad&&!loc)||(ph&&ph.length!==10)){alert(ot==="Dine-in"?"Please enter your table or cabin number (numbers only) and your name. Mobile number is optional, but if you add it, it must be 10 digits.":ot==="Delivery"?"Please enter your name, a 10-digit phone number and delivery address (or tap Share my live location / share your place from Google Maps).":"Please enter your name.");return}
  const T=mkT();const s=sget();let now=0;if(ph){now=(s[ph]||0)+1;s[ph]=now;sset(s);}
- let t=`🍽 *NEW ORDER – ${ot.toUpperCase()}*\n🎫 *Ticket:* ${T.sno}\n━━━━━━━━━━━━━━\n${ot==="Dine-in"?`🪑 *${tt}:* ${tb||"Not given"}`:ot==="Delivery"?`🛵 *Deliver to:* ${ad||"See map location"}${loc?(loc.wa?"\n📍 *Location:* sent separately on WhatsApp from Google Maps":"\n📍 *Live location:* "+mapUrl()+(loc.m?" (pinned on map)":" (±"+Math.round(loc.c)+" m)")):""}`:""}\n👤 *Customer:* ${nm}\n📞 *Phone:* ${ph||"Not given"}\n🕒 *Time:* ${new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}\n\n*ORDER DETAILS*\n`+Object.keys(cart).map((k,i)=>{const l=line(k);return `${i+1}. ${l.q} × ${l.name} — ${rs(l.p*l.q)}`}).join("\n")+
+ let t=`🍽 *NEW ORDER – ${ot.toUpperCase()}*\n🎫 *Ticket:* ${T.sno}\n━━━━━━━━━━━━━━\n${ot==="Dine-in"?`🪑 *${tt}:* ${tb||"Not given"}`:ot==="Delivery"?`🛵 *Deliver to:* ${ad||"See map location"}${loc?(loc.wa?"\n📍 *Location:* sent separately on WhatsApp from Google Maps":"\n📍 *Live location:* "+mapUrl()+(loc.m?" (pinned on map)":" (±"+Math.round(loc.c)+" m)")+extraLoc()):""}`:""}\n👤 *Customer:* ${nm}\n📞 *Phone:* ${ph||"Not given"}\n🕒 *Time:* ${new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}\n\n*ORDER DETAILS*\n`+Object.keys(cart).map((k,i)=>{const l=line(k);return `${i+1}. ${l.q} × ${l.name} — ${rs(l.p*l.q)}`}).join("\n")+
  `\n━━━━━━━━━━━━━━\n💰 *Total:* ${rs(total())}\n💳 *Payment:* ${pm}${pm!=="Cash"?" (screenshot to follow)":ot==="Delivery"?" (cash on delivery)":" (pay at counter)"}\n`+(nt?`📝 *Note:* ${nt}\n`:"")+
  (ph?`⭐ *Stamp:* ${now%NEED===0?NEED:now%NEED}/${NEED}${now%NEED===0?" – REWARD EARNED: "+REWARD:""}`:"⭐ *Stamp:* not used (no phone given)");
 const u="https://wa.me/"+WA+"?text="+encodeURIComponent(t);window.lastMsg=t;const rows=Object.keys(cart).map(k=>{const l=line(k);return `<div class="it" style="margin:0"><div><b>${l.name}</b><div class="pr">${l.q} × ${rs(l.p)}</div></div><b>${rs(l.p*l.q)}</b></div>`}).join("")+`<div class="it" style="margin:0"><b>Total</b><b class="pr" style="font-size:17px">${rs(total())}</b></div>`;try{window.open(u,"_blank")}catch(e){}
@@ -350,6 +350,7 @@ const u="https://wa.me/"+WA+"?text="+encodeURIComponent(t);window.lastMsg=t;cons
 
 // ===== TOAST =====
 let tto;function toast(m){const t=$("tst");t.textContent=m;t.style.display="block";clearTimeout(tto);tto=setTimeout(()=>t.style.display="none",3500)}
+function copyTxt(t,m){try{navigator.clipboard.writeText(String(t));toast(m+" ✓")}catch(e){toast(String(t))}}
 // ===== PAYMENT APPS (opens eSewa / Khalti app, falls back to the store) =====
 const APPS={eSewa:{pkg:"com.f1soft.esewa",scheme:"esewa://",play:"https://play.google.com/store/apps/details?id=com.f1soft.esewa",ios:"itms-apps://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?q=esewa"},
  Khalti:{pkg:"com.khalti",scheme:"khalti://",play:"https://play.google.com/store/apps/details?id=com.khalti",ios:"itms-apps://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?q=khalti"}};
@@ -362,23 +363,46 @@ function openPayApp(v){const a=APPS[v];if(!a)return;
 // ===== LIVE LOCATION (all Nepal) =====
 let loc=null,wid=null;const LOCDEF="Tap the button to share your exact location. You stay on this page.";
 const inNepal=(a,o)=>a>=26.3&&a<=30.5&&o>=80&&o<=88.3;
-const mapUrl=()=>"https://www.google.com/maps?q="+loc.a+","+loc.o;
+const mapUrl=()=>loc.link||"https://www.google.com/maps?q="+loc.a+","+loc.o;
+const inApp=()=>/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|Line\//i.test(navigator.userAgent);
+const siteLink=()=>location.origin+location.pathname+"?loc="+loc.a.toFixed(6)+","+loc.o.toFixed(6);
+function extraLoc(){if(!loc||loc.a==null)return"";return "\n🌐 *Open on website:* "+siteLink()}
+function parseGM(s){const m=s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query|destination|center)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/)||s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);return m?[+m[1],+m[2]]:null}
+function pasteGM(){const el=$("gl");if(!el)return;const s=el.value.trim();if(!s)return;const u=(s.match(/https?:\/\/\S+/)||[""])[0];
+ if(!/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google/i.test(u)){toast("That is not a Google Maps link");return}
+ const c=parseGM(u);if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}
+ loc=c?{a:c[0],o:c[1],c:0,t:Date.now(),m:1}:{a:null,o:null,c:0,t:Date.now(),m:1,link:u};locUI();toast("Google Maps link added ✓")}
 function locUI(){const el=$("ls");if(!el)return;if(!loc){el.textContent=LOCDEF;return}
-  if(loc.wa){el.innerHTML=`✅ Place shared from Google Maps on WhatsApp • <a href="#" onclick="stopLoc();return false" style="color:var(--ac)">Clear</a>`;return}
- el.innerHTML=`✅ ${loc.m?"Location shared":"Live location ON (±"+Math.round(loc.c)+" m)"}${inNepal(loc.a,loc.o)?"":"<br>⚠ This looks outside Nepal – please check."}<br><a href="${mapUrl()}" target="_blank" rel="noopener" style="color:var(--ac)">Open in Google Maps</a> • <a href="#" onclick="stopLoc();return false" style="color:var(--ac)">Clear</a>`}
-function startLoc(){if(loc&&loc.m)loc=null;
- if(!navigator.geolocation){$("ls").textContent="Location is not supported here. Please type your address.";return}
- $("ls").textContent="Getting your location… please tap Allow.";
- if(wid!=null)navigator.geolocation.clearWatch(wid);
- wid=navigator.geolocation.watchPosition(p=>{if(loc&&loc.m)return;loc={a:p.coords.latitude,o:p.coords.longitude,c:p.coords.accuracy,t:Date.now()};locUI()},
-  e=>{const el=$("ls");if(!el)return;el.textContent=e.code===1?"Location permission denied. Allow location for this browser in phone Settings, then try again.":e.code===2?"Location unavailable. Turn on GPS and try again.":"Taking too long. Move to an open area and try again."},
-  {enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+ if(loc.wa){el.innerHTML=`✅ Place shared from Google Maps on WhatsApp • <a href="#" onclick="stopLoc();return false" style="color:var(--ac)">Clear</a>`;return}
+ const warn=loc.a!=null&&!inNepal(loc.a,loc.o)?"<br>⚠ This looks outside Nepal – please check.":"";
+ const st=loc.link?"Google Maps link added":loc.m?"Location shared":"Live location ON (±"+Math.round(loc.c)+" m)";
+ el.innerHTML=`✅ ${st}${warn}<br><a href="${esc(mapUrl())}" target="_blank" rel="noopener" style="color:var(--ac)">Open in Google Maps</a> • <a href="#" onclick="stopLoc();return false" style="color:var(--ac)">Clear</a>`}
+function startLoc(){if(loc&&(loc.m||loc.link))loc=null;const el=$("ls");if(!el)return;
+ if(!navigator.geolocation||!window.isSecureContext){el.textContent="Location needs the secure (https) website in a normal browser. Please type your address or paste a Google Maps link below.";return}
+ if(inApp()){el.innerHTML="⚠ This page is open inside an app (WhatsApp/Facebook/Instagram), which blocks location. Tap ⋮ or ⋯ → <b>Open in browser / Chrome</b>, then try again. Or paste a Google Maps link below.";return}
+ el.textContent="Getting your location… please tap Allow.";
+ if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;
+ const ok=p=>{if(loc&&(loc.m||loc.link))return;loc={a:p.coords.latitude,o:p.coords.longitude,c:p.coords.accuracy,t:Date.now()};locUI()};
+ const bad=e=>{const x=$("ls");if(!x)return;x.textContent=e.code===1?"Location permission denied. Allow Location for this browser in phone Settings, then tap again.":e.code===2?"Location unavailable. Turn on GPS / Location and try again.":"Taking too long. Move to an open area and try again."};
+ const watch=()=>{wid=navigator.geolocation.watchPosition(ok,()=>{},{enableHighAccuracy:true,maximumAge:5000,timeout:30000})};
+ navigator.geolocation.getCurrentPosition(p=>{ok(p);watch()},e=>{if(e.code===1){bad(e);return}
+  navigator.geolocation.getCurrentPosition(p=>{ok(p);watch()},bad,{enableHighAccuracy:false,maximumAge:60000,timeout:20000})},
+  {enableHighAccuracy:true,maximumAge:0,timeout:12000})}
 function stopLoc(){if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;loc=null;locUI()}
 function openGM(){const u=loc&&loc.a!=null?"https://www.google.com/maps/@"+loc.a+","+loc.o+",18z":"https://www.google.com/maps/@26.4525,87.2718,14z";window.open(u,"_blank")}
 function doneGM(){if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}loc={a:null,o:null,c:0,t:Date.now(),m:1,wa:1};locUI();toast("Great – place noted ✓")}
+function shareLoc(){if(!loc||loc.wa){toast("Tap Share my live location first");return}
+ const n=(($("nm")&&$("nm").value.trim())||"Customer");
+ if(navigator.share)navigator.share({title:"My location",text:"📍 My location – "+n,url:mapUrl()}).catch(()=>{});else sendLoc()}
 function sendLoc(){if(!loc){toast("Share my live location or use Google Maps first");return}if(loc.wa){toast("Your Google Maps place was already sent on WhatsApp");return}
- const t=`📍 *Live location update* – ${(($("nm")&&$("nm").value.trim())||window.lastNm)||"Customer"}\n${mapUrl()}\n🕒 ${new Date(loc.t).toLocaleTimeString("en-GB",{timeStyle:"short"})}`;
+ const t=`📍 *Live location update* – ${(($("nm")&&$("nm").value.trim())||window.lastNm)||"Customer"}\n${mapUrl()}${extraLoc()}\n🕒 ${new Date(loc.t).toLocaleTimeString("en-GB",{timeStyle:"short"})}`;
  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(t),"_blank")}
+// Opens when someone taps a ?loc=lat,lng link (from the order message): map on YOUR website + route
+function showTrack(){const q=new URLSearchParams(location.search).get("loc");if(!q)return;const m=q.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);if(!m)return;const a=+m[1],o=+m[2];if(Math.abs(a)>90||Math.abs(o)>180)return;
+ const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99999;background:#111;display:flex;flex-direction:column";
+ const bs="flex:1;text-align:center;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font:700 15px system-ui";
+ d.innerHTML=`<div style="padding:10px 12px;color:#fff;font:700 16px system-ui;display:flex;justify-content:space-between;align-items:center"><span>📍 Customer location</span><button id="tkx" style="background:#394044;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:15px">✕ Close</button></div><iframe style="flex:1;border:0;width:100%" referrerpolicy="no-referrer" src="https://maps.google.com/maps?q=${a},${o}&z=17&output=embed"></iframe><div style="display:flex;gap:8px;padding:10px"><a style="${bs};background:#394044" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${a},${o}">🗺 Open in Google Maps</a></div>`;
+ document.body.appendChild(d);document.getElementById("tkx").onclick=()=>d.remove()}
 // ===== HELPERS =====
 const h=(s,seed=0)=>{let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return String(4294967296*(2097151&b)+(a>>>0))};
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -459,5 +483,5 @@ async function ownerDownload(){if(!ownerApply())return;
   if(ia>=0&&ib>ia)t=t.slice(0,ia)+"let M=[\n"+M.map(c=>`[${JSON.stringify(c[0])},${c[1]?JSON.stringify(c[1]):0},\`${c[2]}\`]`).join(",\n")+E+t.slice(ib+E.length);
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/html"}));a.download="index.html";document.body.appendChild(a);a.click();a.remove();toast("Downloaded. Upload it to your website.")}
  catch(e){toast("Open your hosted website (not a local file) to download the updated file.")}}
-applyCfg();
+applyCfg();showTrack();
 </script></body></html>
